@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpSuggestionMapper">
+
+    <resultMap id="EmpSuggestionResult" type="EmpSuggestion">
+        <id property="suggestionId" column="suggestion_id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="suggestionType" column="suggestion_type"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="replyContent" column="reply_content"/>
+        <result property="replyBy" column="reply_by"/>
+        <result property="replyTime" column="reply_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpSuggestionVo">
+        select s.suggestion_id, s.employee_id, s.suggestion_type, s.title, s.content, s.status,
+               s.reply_content, s.reply_by, s.reply_time, s.create_by, s.create_time, s.update_by, s.update_time,
+               s.remark, e.employee_name
+          from emp_suggestion s
+          left join emp_employee e on s.employee_id = e.employee_id
+    </sql>
+
+    <select id="selectSuggestionById" parameterType="Long" resultMap="EmpSuggestionResult">
+        <include refid="selectEmpSuggestionVo"/>
+        where s.suggestion_id = #{suggestionId}
+    </select>
+
+    <select id="selectSuggestionList" parameterType="EmpSuggestion" resultMap="EmpSuggestionResult">
+        <include refid="selectEmpSuggestionVo"/>
+        <where>
+            <if test="suggestionId != null">and s.suggestion_id = #{suggestionId}</if>
+            <if test="employeeId != null">and s.employee_id = #{employeeId}</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="suggestionType != null and suggestionType != ''">and s.suggestion_type = #{suggestionType}</if>
+            <if test="status != null and status != ''">and s.status = #{status}</if>
+            <if test="title != null and title != ''">and s.title like concat('%', #{title}, '%')</if>
+        </where>
+        order by s.create_time desc
+    </select>
+
+    <insert id="insertSuggestion" parameterType="EmpSuggestion" useGeneratedKeys="true" keyProperty="suggestionId">
+        insert into emp_suggestion (
+            employee_id, suggestion_type, title, content, status, create_by, create_time, remark
+        ) values (
+            #{employeeId}, #{suggestionType}, #{title}, #{content}, #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateSuggestion" parameterType="EmpSuggestion">
+        update emp_suggestion
+        set employee_id = #{employeeId},
+            suggestion_type = #{suggestionType},
+            title = #{title},
+            content = #{content},
+            status = #{status},
+            reply_content = #{replyContent},
+            reply_by = #{replyBy},
+            reply_time = #{replyTime},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where suggestion_id = #{suggestionId}
+    </update>
+
+    <delete id="deleteSuggestionByIds" parameterType="Long">
+        delete from emp_suggestion where suggestion_id in
+        <foreach collection="array" item="suggestionId" open="(" separator="," close=")">
+            #{suggestionId}
+        </foreach>
+    </delete>
+
+</mapper>

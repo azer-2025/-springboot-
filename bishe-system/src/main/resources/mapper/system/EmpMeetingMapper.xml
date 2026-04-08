@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpMeetingMapper">
+
+    <resultMap id="EmpMeetingResult" type="EmpMeeting">
+        <id property="meetingId" column="meeting_id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="subject" column="subject"/>
+        <result property="meetingDate" column="meeting_date"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="meetingRoom" column="meeting_room"/>
+        <result property="attendeeNames" column="attendee_names"/>
+        <result property="meetingLink" column="meeting_link"/>
+        <result property="content" column="content"/>
+        <result property="status" column="status"/>
+        <result property="approveRemark" column="approve_remark"/>
+        <result property="approvedBy" column="approved_by"/>
+        <result property="approvedTime" column="approved_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpMeetingVo">
+        select m.meeting_id, m.employee_id, m.subject, m.meeting_date, m.start_time, m.end_time, m.meeting_room,
+               m.attendee_names, m.meeting_link, m.content, m.status, m.approve_remark, m.approved_by,
+               m.approved_time, m.create_by, m.create_time, m.update_by, m.update_time, m.remark,
+               e.employee_name
+          from emp_meeting m
+          left join emp_employee e on m.employee_id = e.employee_id
+    </sql>
+
+    <select id="selectMeetingById" parameterType="Long" resultMap="EmpMeetingResult">
+        <include refid="selectEmpMeetingVo"/>
+        where m.meeting_id = #{meetingId}
+    </select>
+
+    <select id="selectMeetingList" parameterType="EmpMeeting" resultMap="EmpMeetingResult">
+        <include refid="selectEmpMeetingVo"/>
+        <where>
+            <if test="meetingId != null">and m.meeting_id = #{meetingId}</if>
+            <if test="employeeId != null">and m.employee_id = #{employeeId}</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="subject != null and subject != ''">and m.subject like concat('%', #{subject}, '%')</if>
+            <if test="meetingRoom != null and meetingRoom != ''">and m.meeting_room = #{meetingRoom}</if>
+            <if test="status != null and status != ''">and m.status = #{status}</if>
+            <if test="meetingDate != null">and m.meeting_date = #{meetingDate}</if>
+            <if test="month != null and month != ''">and date_format(m.meeting_date, '%Y-%m') = #{month}</if>
+        </where>
+        order by m.meeting_date desc, m.start_time desc
+    </select>
+
+    <insert id="insertMeeting" parameterType="EmpMeeting" useGeneratedKeys="true" keyProperty="meetingId">
+        insert into emp_meeting (
+            employee_id, subject, meeting_date, start_time, end_time, meeting_room, attendee_names,
+            meeting_link, content, status, create_by, create_time, remark
+        ) values (
+            #{employeeId}, #{subject}, #{meetingDate}, #{startTime}, #{endTime}, #{meetingRoom}, #{attendeeNames},
+            #{meetingLink}, #{content}, #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateMeeting" parameterType="EmpMeeting">
+        update emp_meeting
+        set employee_id = #{employeeId},
+            subject = #{subject},
+            meeting_date = #{meetingDate},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            meeting_room = #{meetingRoom},
+            attendee_names = #{attendeeNames},
+            meeting_link = #{meetingLink},
+            content = #{content},
+            status = #{status},
+            approve_remark = #{approveRemark},
+            approved_by = #{approvedBy},
+            approved_time = #{approvedTime},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where meeting_id = #{meetingId}
+    </update>
+
+    <delete id="deleteMeetingByIds" parameterType="Long">
+        delete from emp_meeting where meeting_id in
+        <foreach collection="array" item="meetingId" open="(" separator="," close=")">
+            #{meetingId}
+        </foreach>
+    </delete>
+
+</mapper>

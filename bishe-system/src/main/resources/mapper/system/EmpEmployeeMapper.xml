@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpEmployeeMapper">
+
+    <resultMap id="EmpEmployeeResult" type="EmpEmployee">
+        <id property="employeeId" column="employee_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="gender" column="gender"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="postId" column="post_id"/>
+        <result property="phoneNumber" column="phone_number"/>
+        <result property="email" column="email"/>
+        <result property="idCard" column="id_card"/>
+        <result property="entryDate" column="entry_date"/>
+        <result property="regularDate" column="regular_date"/>
+        <result property="departureDate" column="departure_date"/>
+        <result property="status" column="status"/>
+        <result property="baseSalary" column="base_salary"/>
+        <result property="education" column="education"/>
+        <result property="birthday" column="birthday"/>
+        <result property="address" column="address"/>
+        <result property="emergencyContact" column="emergency_contact"/>
+        <result property="emergencyPhone" column="emergency_phone"/>
+        <result property="archiveFiles" column="archive_files"/>
+        <result property="intro" column="intro"/>
+        <result property="avatar" column="avatar"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="postName" column="post_name"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpEmployeeVo">
+        select e.employee_id, e.user_id, e.employee_no, e.employee_name, e.gender, e.dept_id, e.post_id,
+               e.phone_number, e.email, e.id_card, e.entry_date, e.regular_date, e.departure_date, e.status,
+               e.base_salary, e.education, e.birthday, e.address, e.emergency_contact, e.emergency_phone,
+               e.archive_files, e.intro, e.create_by, e.create_time, e.update_by, e.update_time, e.remark,
+               d.dept_name, p.post_name, u.avatar
+          from emp_employee e
+          left join sys_dept d on e.dept_id = d.dept_id
+          left join sys_post p on e.post_id = p.post_id
+          left join sys_user u on e.user_id = u.user_id
+    </sql>
+
+    <select id="selectEmployeeById" parameterType="Long" resultMap="EmpEmployeeResult">
+        <include refid="selectEmpEmployeeVo"/>
+        where e.employee_id = #{employeeId}
+    </select>
+
+    <select id="selectEmployeeByUserId" parameterType="Long" resultMap="EmpEmployeeResult">
+        <include refid="selectEmpEmployeeVo"/>
+        where e.user_id = #{userId}
+    </select>
+
+    <select id="selectEmployeeByEmployeeNo" parameterType="String" resultMap="EmpEmployeeResult">
+        <include refid="selectEmpEmployeeVo"/>
+        where e.employee_no = #{employeeNo}
+    </select>
+
+    <select id="selectEmployeeList" parameterType="EmpEmployee" resultMap="EmpEmployeeResult">
+        <include refid="selectEmpEmployeeVo"/>
+        <where>
+            <if test="employeeId != null">and e.employee_id = #{employeeId}</if>
+            <if test="userId != null">and e.user_id = #{userId}</if>
+            <if test="employeeNo != null and employeeNo != ''">and e.employee_no like concat('%', #{employeeNo}, '%')</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="deptId != null">and e.dept_id = #{deptId}</if>
+            <if test="postId != null">and e.post_id = #{postId}</if>
+            <if test="status != null and status != ''">and e.status = #{status}</if>
+            <if test="phoneNumber != null and phoneNumber != ''">and e.phone_number like concat('%', #{phoneNumber}, '%')</if>
+        </where>
+        order by e.employee_id desc
+    </select>
+
+    <insert id="insertEmployee" parameterType="EmpEmployee" useGeneratedKeys="true" keyProperty="employeeId">
+        insert into emp_employee (
+            user_id, employee_no, employee_name, gender, dept_id, post_id, phone_number, email, id_card,
+            entry_date, regular_date, departure_date, status, base_salary, education, birthday, address,
+            emergency_contact, emergency_phone, archive_files, intro, create_by, create_time, remark
+        ) values (
+            #{userId}, #{employeeNo}, #{employeeName}, #{gender}, #{deptId}, #{postId}, #{phoneNumber}, #{email}, #{idCard},
+            #{entryDate}, #{regularDate}, #{departureDate}, #{status}, #{baseSalary}, #{education}, #{birthday}, #{address},
+            #{emergencyContact}, #{emergencyPhone}, #{archiveFiles}, #{intro}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateEmployee" parameterType="EmpEmployee">
+        update emp_employee
+        set user_id = #{userId},
+            employee_no = #{employeeNo},
+            employee_name = #{employeeName},
+            gender = #{gender},
+            dept_id = #{deptId},
+            post_id = #{postId},
+            phone_number = #{phoneNumber},
+            email = #{email},
+            id_card = #{idCard},
+            entry_date = #{entryDate},
+            regular_date = #{regularDate},
+            departure_date = #{departureDate},
+            status = #{status},
+            base_salary = #{baseSalary},
+            education = #{education},
+            birthday = #{birthday},
+            address = #{address},
+            emergency_contact = #{emergencyContact},
+            emergency_phone = #{emergencyPhone},
+            archive_files = #{archiveFiles},
+            intro = #{intro},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where employee_id = #{employeeId}
+    </update>
+
+    <delete id="deleteEmployeeByIds" parameterType="Long">
+        delete from emp_employee where employee_id in
+        <foreach collection="array" item="employeeId" open="(" separator="," close=")">
+            #{employeeId}
+        </foreach>
+    </delete>
+
+</mapper>

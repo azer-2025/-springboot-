@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpAttendanceMapper">
+
+    <resultMap id="EmpAttendanceResult" type="EmpAttendance">
+        <id property="attendanceId" column="attendance_id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="attendanceDate" column="attendance_date"/>
+        <result property="checkInTime" column="check_in_time"/>
+        <result property="checkOutTime" column="check_out_time"/>
+        <result property="status" column="status"/>
+        <result property="lateMinutes" column="late_minutes"/>
+        <result property="earlyLeaveMinutes" column="early_leave_minutes"/>
+        <result property="overtimeHours" column="overtime_hours"/>
+        <result property="workHours" column="work_hours"/>
+        <result property="source" column="source"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpAttendanceVo">
+        select a.attendance_id, a.employee_id, a.attendance_date, a.check_in_time, a.check_out_time, a.status,
+               a.late_minutes, a.early_leave_minutes, a.overtime_hours, a.work_hours, a.source, a.create_by,
+               a.create_time, a.update_by, a.update_time, a.remark, e.employee_no, e.employee_name, e.dept_id, d.dept_name
+          from emp_attendance a
+          left join emp_employee e on a.employee_id = e.employee_id
+          left join sys_dept d on e.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectAttendanceById" parameterType="Long" resultMap="EmpAttendanceResult">
+        <include refid="selectEmpAttendanceVo"/>
+        where a.attendance_id = #{attendanceId}
+    </select>
+
+    <select id="selectAttendanceByEmployeeAndDate" resultMap="EmpAttendanceResult">
+        <include refid="selectEmpAttendanceVo"/>
+        where a.employee_id = #{employeeId} and a.attendance_date = #{attendanceDate}
+    </select>
+
+    <select id="selectAttendanceList" parameterType="EmpAttendance" resultMap="EmpAttendanceResult">
+        <include refid="selectEmpAttendanceVo"/>
+        <where>
+            <if test="attendanceId != null">and a.attendance_id = #{attendanceId}</if>
+            <if test="employeeId != null">and a.employee_id = #{employeeId}</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="employeeNo != null and employeeNo != ''">and e.employee_no like concat('%', #{employeeNo}, '%')</if>
+            <if test="deptId != null">and e.dept_id = #{deptId}</if>
+            <if test="status != null and status != ''">and a.status = #{status}</if>
+            <if test="month != null and month != ''">and date_format(a.attendance_date, '%Y-%m') = #{month}</if>
+        </where>
+        order by a.attendance_date desc, a.attendance_id desc
+    </select>
+
+    <insert id="insertAttendance" parameterType="EmpAttendance" useGeneratedKeys="true" keyProperty="attendanceId">
+        insert into emp_attendance (
+            employee_id, attendance_date, check_in_time, check_out_time, status, late_minutes, early_leave_minutes,
+            overtime_hours, work_hours, source, create_by, create_time, remark
+        ) values (
+            #{employeeId}, #{attendanceDate}, #{checkInTime}, #{checkOutTime}, #{status}, #{lateMinutes}, #{earlyLeaveMinutes},
+            #{overtimeHours}, #{workHours}, #{source}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateAttendance" parameterType="EmpAttendance">
+        update emp_attendance
+        set employee_id = #{employeeId},
+            attendance_date = #{attendanceDate},
+            check_in_time = #{checkInTime},
+            check_out_time = #{checkOutTime},
+            status = #{status},
+            late_minutes = #{lateMinutes},
+            early_leave_minutes = #{earlyLeaveMinutes},
+            overtime_hours = #{overtimeHours},
+            work_hours = #{workHours},
+            source = #{source},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where attendance_id = #{attendanceId}
+    </update>
+
+    <delete id="deleteAttendanceByIds" parameterType="Long">
+        delete from emp_attendance where attendance_id in
+        <foreach collection="array" item="attendanceId" open="(" separator="," close=")">
+            #{attendanceId}
+        </foreach>
+    </delete>
+
+</mapper>

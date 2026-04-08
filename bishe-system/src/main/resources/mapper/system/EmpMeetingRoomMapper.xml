@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpMeetingRoomMapper">
+
+    <resultMap id="EmpMeetingRoomResult" type="EmpMeetingRoom">
+        <result property="roomId" column="room_id"/>
+        <result property="roomName" column="room_name"/>
+        <result property="roomLocation" column="room_location"/>
+        <result property="capacity" column="capacity"/>
+        <result property="roomType" column="room_type"/>
+        <result property="status" column="status"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpMeetingRoomVo">
+        select room_id, room_name, room_location, capacity, room_type, status, sort_order,
+               create_by, create_time, update_by, update_time, remark
+        from emp_meeting_room
+    </sql>
+
+    <select id="selectMeetingRoomList" parameterType="EmpMeetingRoom" resultMap="EmpMeetingRoomResult">
+        <include refid="selectEmpMeetingRoomVo"/>
+        <where>
+            <if test="roomName != null and roomName != ''">and room_name like concat('%', #{roomName}, '%')</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+        </where>
+        order by sort_order asc, room_id asc
+    </select>
+
+    <select id="selectEnabledMeetingRoomByRoomName" parameterType="String" resultMap="EmpMeetingRoomResult">
+        <include refid="selectEmpMeetingRoomVo"/>
+        where room_name = #{roomName}
+          and status = '0'
+        limit 1
+    </select>
+</mapper>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpSalaryMapper">
+
+    <resultMap id="EmpSalaryResult" type="EmpSalary">
+        <id property="salaryId" column="salary_id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="deptName" column="dept_name"/>
+        <result property="salaryMonth" column="salary_month"/>
+        <result property="baseSalary" column="base_salary"/>
+        <result property="attendanceDays" column="attendance_days"/>
+        <result property="leaveDays" column="leave_days"/>
+        <result property="overtimeHours" column="overtime_hours"/>
+        <result property="attendanceBonus" column="attendance_bonus"/>
+        <result property="leaveDeduction" column="leave_deduction"/>
+        <result property="overtimePay" column="overtime_pay"/>
+        <result property="shouldSalary" column="should_salary"/>
+        <result property="actualSalary" column="actual_salary"/>
+        <result property="status" column="status"/>
+        <result property="issueDate" column="issue_date"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpSalaryVo">
+        select s.salary_id, s.employee_id, s.salary_month, s.base_salary, s.attendance_days, s.leave_days,
+               s.overtime_hours, s.attendance_bonus, s.leave_deduction, s.overtime_pay, s.should_salary,
+               s.actual_salary, s.status, s.issue_date, s.create_by, s.create_time, s.update_by, s.update_time,
+               s.remark, e.employee_no, e.employee_name, d.dept_name
+          from emp_salary s
+          left join emp_employee e on s.employee_id = e.employee_id
+          left join sys_dept d on e.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectSalaryById" parameterType="Long" resultMap="EmpSalaryResult">
+        <include refid="selectEmpSalaryVo"/>
+        where s.salary_id = #{salaryId}
+    </select>
+
+    <select id="selectSalaryByEmployeeAndMonth" resultMap="EmpSalaryResult">
+        <include refid="selectEmpSalaryVo"/>
+        where s.employee_id = #{employeeId} and s.salary_month = #{salaryMonth}
+    </select>
+
+    <select id="selectSalaryList" parameterType="EmpSalary" resultMap="EmpSalaryResult">
+        <include refid="selectEmpSalaryVo"/>
+        <where>
+            <if test="salaryId != null">and s.salary_id = #{salaryId}</if>
+            <if test="employeeId != null">and s.employee_id = #{employeeId}</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="salaryMonth != null and salaryMonth != ''">and s.salary_month = #{salaryMonth}</if>
+            <if test="status != null and status != ''">and s.status = #{status}</if>
+        </where>
+        order by s.salary_month desc, s.salary_id desc
+    </select>
+
+    <insert id="insertSalary" parameterType="EmpSalary" useGeneratedKeys="true" keyProperty="salaryId">
+        insert into emp_salary (
+            employee_id, salary_month, base_salary, attendance_days, leave_days, overtime_hours,
+            attendance_bonus, leave_deduction, overtime_pay, should_salary, actual_salary, status,
+            issue_date, create_by, create_time, remark
+        ) values (
+            #{employeeId}, #{salaryMonth}, #{baseSalary}, #{attendanceDays}, #{leaveDays}, #{overtimeHours},
+            #{attendanceBonus}, #{leaveDeduction}, #{overtimePay}, #{shouldSalary}, #{actualSalary}, #{status},
+            #{issueDate}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateSalary" parameterType="EmpSalary">
+        update emp_salary
+        set employee_id = #{employeeId},
+            salary_month = #{salaryMonth},
+            base_salary = #{baseSalary},
+            attendance_days = #{attendanceDays},
+            leave_days = #{leaveDays},
+            overtime_hours = #{overtimeHours},
+            attendance_bonus = #{attendanceBonus},
+            leave_deduction = #{leaveDeduction},
+            overtime_pay = #{overtimePay},
+            should_salary = #{shouldSalary},
+            actual_salary = #{actualSalary},
+            status = #{status},
+            issue_date = #{issueDate},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where salary_id = #{salaryId}
+    </update>
+
+    <delete id="deleteSalaryByIds" parameterType="Long">
+        delete from emp_salary where salary_id in
+        <foreach collection="array" item="salaryId" open="(" separator="," close=")">
+            #{salaryId}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.system.mapper.EmpLeaveMapper">
+
+    <resultMap id="EmpLeaveResult" type="EmpLeave">
+        <id property="leaveId" column="leave_id"/>
+        <result property="employeeId" column="employee_id"/>
+        <result property="employeeNo" column="employee_no"/>
+        <result property="employeeName" column="employee_name"/>
+        <result property="leaveType" column="leave_type"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="leaveDays" column="leave_days"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approverName" column="approver_name"/>
+        <result property="approveTime" column="approve_time"/>
+        <result property="approveRemark" column="approve_remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectEmpLeaveVo">
+        select l.leave_id, l.employee_id, l.leave_type, l.start_time, l.end_time, l.leave_days, l.reason,
+               l.status, l.approver_id, l.approver_name, l.approve_time, l.approve_remark,
+               l.create_by, l.create_time, l.update_by, l.update_time, l.remark,
+               e.employee_no, e.employee_name
+          from emp_leave l
+          left join emp_employee e on l.employee_id = e.employee_id
+    </sql>
+
+    <select id="selectLeaveById" parameterType="Long" resultMap="EmpLeaveResult">
+        <include refid="selectEmpLeaveVo"/>
+        where l.leave_id = #{leaveId}
+    </select>
+
+    <select id="selectLeaveList" parameterType="EmpLeave" resultMap="EmpLeaveResult">
+        <include refid="selectEmpLeaveVo"/>
+        <where>
+            <if test="leaveId != null">and l.leave_id = #{leaveId}</if>
+            <if test="employeeId != null">and l.employee_id = #{employeeId}</if>
+            <if test="employeeName != null and employeeName != ''">and e.employee_name like concat('%', #{employeeName}, '%')</if>
+            <if test="leaveType != null and leaveType != ''">and l.leave_type = #{leaveType}</if>
+            <if test="status != null and status != ''">and l.status = #{status}</if>
+            <if test="month != null and month != ''">and date_format(l.start_time, '%Y-%m') = #{month}</if>
+        </where>
+        order by l.create_time desc
+    </select>
+
+    <select id="selectApprovedLeaveDays" resultType="java.lang.Double">
+        select ifnull(sum(leave_days), 0)
+          from emp_leave
+         where employee_id = #{employeeId}
+           and status = '1'
+           and date_format(start_time, '%Y-%m') = #{month}
+    </select>
+
+    <insert id="insertLeave" parameterType="EmpLeave" useGeneratedKeys="true" keyProperty="leaveId">
+        insert into emp_leave (
+            employee_id, leave_type, start_time, end_time, leave_days, reason, status, create_by, create_time, remark
+        ) values (
+            #{employeeId}, #{leaveType}, #{startTime}, #{endTime}, #{leaveDays}, #{reason}, #{status}, #{createBy}, sysdate(), #{remark}
+        )
+    </insert>
+
+    <update id="updateLeave" parameterType="EmpLeave">
+        update emp_leave
+        set employee_id = #{employeeId},
+            leave_type = #{leaveType},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            leave_days = #{leaveDays},
+            reason = #{reason},
+            status = #{status},
+            approver_id = #{approverId},
+            approver_name = #{approverName},
+            approve_time = #{approveTime},
+            approve_remark = #{approveRemark},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where leave_id = #{leaveId}
+    </update>
+
+    <delete id="deleteLeaveByIds" parameterType="Long">
+        delete from emp_leave where leave_id in
+        <foreach collection="array" item="leaveId" open="(" separator="," close=")">
+            #{leaveId}
+        </foreach>
+    </delete>
+
+</mapper>
